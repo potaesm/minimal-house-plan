@@ -5,7 +5,7 @@ const ORBIT_START = { position: [-8.5, 5.5, 9.5], target: [3, 1.4, 2.5] };
 
 // Switches the camera between an outside orbit view and an inside walk-through.
 export class Navigation {
-  constructor({ camera, domElement, house, colliders }) {
+  constructor({ camera, domElement, house, colliders, avatar, cameraBlockers }) {
     this.camera = camera;
     this.house = house;
     this.mode = 'orbit';
@@ -16,7 +16,11 @@ export class Navigation {
     this.orbit.minDistance = 2;
     this.orbit.maxDistance = 40;
     this.orbit.maxPolarAngle = Math.PI / 2 - 0.02;
-    this.walkControls = new WalkControls(camera, domElement, colliders);
+    this.walkControls = new WalkControls(camera, domElement, colliders, {
+      avatar,
+      cameraBlockers,
+      footprint: [house.width, house.depth],
+    });
     this.resetOrbit();
   }
 
@@ -40,22 +44,40 @@ export class Navigation {
     this.listeners.forEach((fn) => fn(this.mode));
   }
 
-  walkTo(viewpointId = 'entrance') {
+  get walking() {
+    return this.mode !== 'orbit';
+  }
+
+  walkTo(viewpointId = 'entrance', third = this.mode === 'third') {
     const viewpoint = this.house.viewpoints.find((v) => v.id === viewpointId);
     this.orbit.enabled = false;
-    if (this.mode === 'walk') this.walkControls.disable();
-    this.walkControls.enable(viewpoint);
-    this.mode = 'walk';
+    if (this.walking) this.walkControls.disable();
+    this.walkControls.enable(viewpoint, third);
+    this.mode = third ? 'third' : 'walk';
+    this.listeners.forEach((fn) => fn(this.mode));
+  }
+
+  // Switch between first and third person without moving the walker.
+  setThirdPerson(on) {
+    if (!this.walking) return this.walkTo('entrance', on);
+    if (this.walkControls.third === on) return;
+    this.walkControls.third = on;
+    if (on) this.walkControls.pitch = Math.max(this.walkControls.pitch, 0.3);
+    else {
+      this.walkControls.pitch = 0;
+      if (this.walkControls.avatar) this.walkControls.avatar.visible = false;
+    }
+    this.mode = on ? 'third' : 'walk';
     this.listeners.forEach((fn) => fn(this.mode));
   }
 
   update(dt) {
-    if (this.mode === 'walk') this.walkControls.update(dt);
+    if (this.walking) this.walkControls.update(dt);
     else this.orbit.update();
   }
 
   get walkPose() {
-    return this.mode === 'walk' ? { ...this.walkControls.position, yaw: this.walkControls.yaw } : null;
+    return this.walking ? { ...this.walkControls.position, yaw: this.walkControls.yaw } : null;
   }
 
   setAction(action, down) {

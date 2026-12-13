@@ -66,11 +66,18 @@ const builders = {
     box([0.025, 0.35, 0.03], m.steel, [w / 2 - 0.07, h * 0.84, d / 2 + 0.025]),
     box([0.025, 0.5, 0.03], m.steel, [w / 2 - 0.07, h * 0.4, d / 2 + 0.025]),
   ],
-  tv: ([w, h, d]) => [
-    box([w, 0.4, d], m.wardrobe, [0, 0.2, 0]),
-    box([0.25, 0.05, 0.14], m.frame, [0, 0.425, 0]),
-    box([w * 0.9, h - 0.45, 0.04], m.screen, [0, 0.45 + (h - 0.45) / 2, 0]),
-  ],
+  // 40-inch 16:10 TV (0.86 x 0.54 m panel) on a low cabinet; the cabinet width runs along local x.
+  tv: ([w, , d]) => {
+    const [panelW, panelH, panelD] = [0.86, 0.54, 0.04];
+    const base = 0.4;
+    return [
+      box([w, base, d], m.wardrobe, [0, base / 2, 0]),
+      box([0.3, 0.03, 0.16], m.frame, [0, base + 0.015, 0]),
+      box([0.05, 0.05, 0.05], m.frame, [0, base + 0.055, 0]),
+      box([panelW, panelH, panelD], m.frame, [0, base + 0.08 + panelH / 2, 0]),
+      box([panelW - 0.03, panelH - 0.03, 0.005], m.screen, [0, base + 0.08 + panelH / 2, panelD / 2 + 0.002]),
+    ];
+  },
   chair: ([w, h, d]) => [
     box([w, 0.05, d], m.timber, [0, h * 0.5, 0]),
     box([w, h * 0.5, 0.04], m.timber, [0, h * 0.75, -d / 2 + 0.02]),

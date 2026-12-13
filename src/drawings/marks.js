@@ -1,7 +1,7 @@
+import { t } from '../i18n/index.js';
 import { wallOpenings } from '../model/geometry.js';
 
 const PREFIX = { door: 'D', 'glass-door': 'SD', window: 'W', vent: 'V' };
-const NAMES = { door: 'Swing door', 'glass-door': 'Sliding glass door', window: 'Sliding window', vent: 'Louvred air vent' };
 
 const keyOf = (o) => `${o.type}|${o.to - o.from}|${o.height}|${o.sill}`;
 const mm = (m) => Math.round(m * 1000);
@@ -21,7 +21,7 @@ export function openingSchedule(house) {
       counts[o.type] = (counts[o.type] ?? 0) + 1;
       rows.set(key, {
         mark: `${PREFIX[o.type]}${counts[o.type]}`,
-        description: NAMES[o.type],
+        description: t(`open.${o.type}`),
         size: `${mm(o.to - o.from)} × ${mm(o.height)}`,
         sill: String(mm(o.sill)),
         qty: 1,

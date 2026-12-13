@@ -42,12 +42,8 @@ export const wallColliders = (house) =>
     );
   });
 
-export const furnitureColliders = (house) =>
-  [
-    ...house.furniture,
-    ...house.outdoor,
-    ...house.columns.map((c) => ({ position: c.position, size: [c.size, house.wallHeight, c.size] })),
-  ]
+const solidBoxes = (items) =>
+  items
     .filter((item) => item.solid !== false)
     .map((item) => item.collider ?? item)
     .map(({ position: [x, z], size: [w, , d] }) => ({
@@ -56,6 +52,18 @@ export const furnitureColliders = (house) =>
       minZ: z - d / 2,
       maxZ: z + d / 2,
     }));
+
+// Loose furniture can be hidden; built-in items, outdoor items and columns are always there.
+export const looseFurnitureColliders = (house) => solidBoxes(house.furniture.filter((item) => !item.builtIn));
+
+export const fixedColliders = (house) =>
+  solidBoxes([
+    ...house.furniture.filter((item) => item.builtIn),
+    ...house.outdoor,
+    ...house.columns.map((c) => ({ position: c.position, size: [c.size, house.wallHeight, c.size] })),
+  ]);
+
+export const furnitureColliders = (house) => [...looseFurnitureColliders(house), ...fixedColliders(house)];
 
 export const WALKER_RADIUS = 0.2;
 
@@ -73,6 +81,124 @@ export function moveWithCollisions({ x, z }, dx, dz, colliders, radius) {
   const nx = touches(x + dx, z, radius, colliders) ? x : x + dx;
   const nz = touches(nx, z + dz, radius, colliders) ? z : z + dz;
   return { x: nx, z: nz };
+}
+
+const walkable = (x, z, radius, colliders) => !touches(x, z, radius, colliders);
+
+const clearLine = (a, b, radius, colliders) => {
+  const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.05);
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    if (!walkable(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, radius, colliders)) return false;
+  }
+  return true;
+};
+
+// Shortest walkable path (grid A*, then straightened) from `from` to `to`; null when the goal is unreachable.
+// A goal inside furniture or a wall moves to the nearest free spot.
+export function findPath(from, to, colliders, radius, cell = 0.1) {
+  const pad = 1.5;
+  const xs = [from.x, to.x, ...colliders.flatMap((c) => [c.minX, c.maxX])];
+  const zs = [from.z, to.z, ...colliders.flatMap((c) => [c.minZ, c.maxZ])];
+  const x0 = Math.min(...xs) - pad;
+  const z0 = Math.min(...zs) - pad;
+  const cols = Math.ceil((Math.max(...xs) + pad - x0) / cell) + 1;
+  const rows = Math.ceil((Math.max(...zs) + pad - z0) / cell) + 1;
+  const toCell = (p) => [Math.round((p.x - x0) / cell), Math.round((p.z - z0) / cell)];
+  const toPoint = ([i, j]) => ({ x: x0 + i * cell, z: z0 + j * cell });
+  const free = new Map();
+  const isFree = (i, j) => {
+    if (i < 0 || j < 0 || i >= cols || j >= rows) return false;
+    const key = j * cols + i;
+    if (!free.has(key)) free.set(key, walkable(x0 + i * cell, z0 + j * cell, radius, colliders));
+    return free.get(key);
+  };
+
+  const start = toCell(from);
+  let goal = toCell(to);
+  if (!isFree(...goal)) {
+    let best = null;
+    const reach = Math.round(1.5 / cell);
+    for (let dj = -reach; dj <= reach; dj++) {
+      for (let di = -reach; di <= reach; di++) {
+        const d = di * di + dj * dj;
+        if ((!best || d < best.d) && isFree(goal[0] + di, goal[1] + dj)) best = { d, cell: [goal[0] + di, goal[1] + dj] };
+      }
+    }
+    if (!best) return null;
+    goal = best.cell;
+  }
+
+  const key = (i, j) => j * cols + i;
+  const cost = new Map([[key(...start), 0]]);
+  const parent = new Map();
+  const heap = [[0, start]];
+  const push = (item) => {
+    heap.push(item);
+    let n = heap.length - 1;
+    while (n > 0 && heap[(n - 1) >> 1][0] > heap[n][0]) {
+      [heap[(n - 1) >> 1], heap[n]] = [heap[n], heap[(n - 1) >> 1]];
+      n = (n - 1) >> 1;
+    }
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let n = 0;
+      for (;;) {
+        let m = n;
+        for (const c of [2 * n + 1, 2 * n + 2]) if (c < heap.length && heap[c][0] < heap[m][0]) m = c;
+        if (m === n) break;
+        [heap[m], heap[n]] = [heap[n], heap[m]];
+        n = m;
+      }
+    }
+    return top;
+  };
+
+  let found = false;
+  while (heap.length) {
+    const [, [i, j]] = pop();
+    if (i === goal[0] && j === goal[1]) {
+      found = true;
+      break;
+    }
+    for (let dj = -1; dj <= 1; dj++) {
+      for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue;
+        const [ni, nj] = [i + di, j + dj];
+        if (!isFree(ni, nj) || (di && dj && !(isFree(i + di, j) && isFree(i, j + dj)))) continue;
+        const next = cost.get(key(i, j)) + (di && dj ? 1.414 : 1);
+        if (next >= (cost.get(key(ni, nj)) ?? Infinity)) continue;
+        cost.set(key(ni, nj), next);
+        parent.set(key(ni, nj), [i, j]);
+        push([next + Math.hypot(goal[0] - ni, goal[1] - nj), [ni, nj]]);
+      }
+    }
+  }
+  if (!found) return null;
+
+  const cells = [goal];
+  while (parent.has(key(...cells[0]))) cells.unshift(parent.get(key(...cells[0])));
+  const points = cells.map(toPoint);
+  points[0] = { x: from.x, z: from.z };
+
+  const path = [points[0]];
+  let anchor = 0;
+  while (anchor < points.length - 1) {
+    let far = anchor + 1;
+    for (let k = points.length - 1; k > anchor + 1; k--) {
+      if (clearLine(points[anchor], points[k], radius, colliders)) {
+        far = k;
+        break;
+      }
+    }
+    path.push(points[far]);
+    anchor = far;
+  }
+  return path.slice(1);
 }
 
 const inRect = (x, z, [rx, rz, w, d]) => x >= rx && x <= rx + w && z >= rz && z <= rz + d;

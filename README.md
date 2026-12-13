@@ -18,13 +18,17 @@ npm run lint
 | Control | What it does |
 | --- | --- |
 | **Outside** | Orbit camera: drag to rotate, scroll to zoom, right-drag to pan |
-| **Walk inside** | First-person view from the entrance (eye height 1.6 m): `W A S D` / arrows to move, drag to look, `Shift` to run, **double-click or double-tap the floor** to walk there. Walls and furniture block you; doors and the glass door are open |
+| **Walk inside** | First-person view from the entrance (eye height 1.6 m): `W A S D` / arrows to move, drag to look, `Shift` to run, **double-click or double-tap the floor** to walk a short hop there (about 2 m, around furniture and through doorways). Walls and furniture block you; doors and the glass door are open |
+| **Third person** | Same walking and collisions, but the camera follows a figure from behind and above; drag to swing the camera round. It moves closer when a wall is in the way, and the figure hides when the camera is right up against it. The Rooms buttons and the "you are here" marker work in both views |
 | Entrance · Front · Living · Bedroom · Toilet | Jump to a spot in the house |
+| **EN / ไทย** | Switch the language (Thai is the default; the choice is remembered). The drawings and PDF follow it |
 | **Roof** | Hide the roof to look down into the rooms from outside |
 | **Furniture** | Show or hide the illustrative furniture, in the 3D view, the floor plan and for collisions |
 | **Drawings** | Floor plan and four elevations on A3 sheets at 1:50, with title block, dimensions, door and window marks, opening and room schedules, level marks and a live "you are here" marker. Scroll or pinch to zoom, drag to pan, double-click to reset, **Full screen**, and **Export PDF** (all sheets, one A3 landscape page each: choose "Save as PDF" in the print dialog) |
 
 On touch screens: one finger drags to rotate or look, pinch zooms, double-tap the floor to walk, and the on-screen arrows move you. The layout adapts to phones and tablets.
+
+The house stands on a slab with an 0.8 m paved apron around it; walls are sandy clay and the roof is dark umber (earth tones).
 
 ## Deploy
 

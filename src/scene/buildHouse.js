@@ -6,6 +6,7 @@ import { buildOpenings } from './openings.js';
 import { buildWall, placeInWall } from './walls.js';
 
 const GROUND_Y = -0.15;
+const APRON = 0.8;
 
 function buildGround(house) {
   const group = new THREE.Group();
@@ -15,7 +16,12 @@ function buildGround(house) {
   ground.position.set(house.width / 2, GROUND_Y, house.depth / 2);
   const slab = new THREE.Mesh(new THREE.BoxGeometry(house.width, -GROUND_Y, house.depth), materials.slab);
   slab.position.set(house.width / 2, GROUND_Y / 2, house.depth / 2);
-  group.add(ground, slab);
+  const apron = new THREE.Mesh(
+    new THREE.BoxGeometry(house.width + APRON * 2, 0.06, house.depth + APRON * 2),
+    materials.apron,
+  );
+  apron.position.set(house.width / 2, GROUND_Y + 0.03, house.depth / 2);
+  group.add(ground, apron, slab);
   group.traverse((o) => (o.receiveShadow = true));
   return group;
 }
@@ -82,12 +88,13 @@ export function buildHouse(house) {
   const structure = new THREE.Group();
   for (const wall of house.walls) structure.add(buildWall(house, wall), buildOpenings(house, wall));
 
-  const furniture = buildItems(house.furniture);
+  const furniture = buildItems(house.furniture.filter((item) => !item.builtIn));
+  const builtIn = buildItems(house.furniture.filter((item) => item.builtIn));
   const outdoor = buildItems(house.outdoor);
   const columns = buildColumns(house);
   const roof = buildRoof(house);
 
-  root.add(buildGround(house), buildFloors(house), structure, columns, furniture, outdoor, roof);
+  root.add(buildGround(house), buildFloors(house), structure, columns, furniture, builtIn, outdoor, roof);
   root.traverse((o) => {
     if (!o.isMesh || o.userData.noShadow || o.material === materials.glass) return;
     o.castShadow = o.name !== 'ground';

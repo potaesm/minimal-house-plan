@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,37 +8,39 @@
     <title>Musitmani House</title>
   </head>
   <body>
-    <canvas id="scene" aria-label="3D view of the house"></canvas>
+    <canvas id="scene" data-i18n-label="scene.label"></canvas>
 
     <header class="toolbar">
-      <h1>Musitmani House <span>6 × 5 m</span></h1>
+      <h1>Musitmani House <span data-i18n="app.size"></span></h1>
 
-      <div class="group" role="group" aria-label="View">
-        <button type="button" data-mode="orbit" aria-pressed="true">Outside</button>
-        <button type="button" data-mode="walk" aria-pressed="false">Walk inside</button>
+      <div class="group" role="group" data-i18n-label="toolbar.view">
+        <button type="button" data-mode="orbit" aria-pressed="true" data-i18n="toolbar.outside"></button>
+        <button type="button" data-mode="walk" aria-pressed="false" data-i18n="toolbar.walk"></button>
+        <button type="button" data-mode="third" aria-pressed="false" data-i18n="toolbar.third"></button>
       </div>
 
-      <div class="group" id="viewpoints" role="group" aria-label="Go to"></div>
+      <div class="group" id="viewpoints" role="group" data-i18n-label="toolbar.goto"></div>
 
-      <div class="group" role="group" aria-label="Display">
-        <button type="button" id="toggle-roof" aria-pressed="true">Roof</button>
-        <button type="button" id="toggle-furniture" aria-pressed="true">Furniture</button>
+      <div class="group" role="group" data-i18n-label="toolbar.display">
+        <button type="button" id="toggle-roof" aria-pressed="true" data-i18n="toolbar.roof"></button>
+        <button type="button" id="toggle-furniture" aria-pressed="true" data-i18n="toolbar.furniture"></button>
       </div>
 
-      <button type="button" id="toggle-drawings" class="accent" aria-pressed="false">Drawings</button>
+      <button type="button" id="toggle-drawings" class="accent" aria-pressed="false" data-i18n="toolbar.drawings"></button>
+      <button type="button" id="lang-switch" class="lang" data-i18n="lang.next" data-i18n-label="lang.switch" data-i18n-title="lang.switch"></button>
     </header>
 
     <p id="hint" class="hint"></p>
     <p id="hud-room" class="hud" hidden></p>
 
-    <div id="dpad" class="dpad" hidden aria-label="Move">
-      <button type="button" data-action="forward" aria-label="Forward">▲</button>
-      <button type="button" data-action="left" aria-label="Step left">◀</button>
-      <button type="button" data-action="back" aria-label="Backward">▼</button>
-      <button type="button" data-action="right" aria-label="Step right">▶</button>
+    <div id="dpad" class="dpad" hidden data-i18n-label="toolbar.move">
+      <button type="button" data-action="forward" data-i18n-label="move.forward">▲</button>
+      <button type="button" data-action="left" data-i18n-label="move.left">◀</button>
+      <button type="button" data-action="back" data-i18n-label="move.back">▼</button>
+      <button type="button" data-action="right" data-i18n-label="move.right">▶</button>
     </div>
 
-    <aside id="drawings" class="drawer" hidden aria-label="Drawings"></aside>
+    <aside id="drawings" class="drawer" hidden></aside>
 
     <script type="module" src="/src/main.js"></script>
   </body>

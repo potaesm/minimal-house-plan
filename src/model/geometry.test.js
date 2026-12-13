@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOUSE } from '../data/house.js';
 import {
+  findPath,
   furnitureColliders,
   isGap,
   layerBottomAt,
@@ -173,5 +174,39 @@ describe('collisions', () => {
   it('only counts isGap for openings without a sill', () => {
     expect(isGap({ sill: 0 })).toBe(true);
     expect(isGap({ sill: 1 })).toBe(false);
+  });
+});
+
+describe('findPath', () => {
+  const length = (from, path) => path.reduce((sum, p, i) => sum + Math.hypot(p.x - (path[i - 1] ?? from).x, p.z - (path[i - 1] ?? from).z), 0);
+
+  it('goes through the bedroom door instead of the wall', () => {
+    const from = { x: 2.5, z: 1.6 };
+    const path = findPath(from, { x: 2.2, z: 2.7 }, colliders, WALKER_RADIUS);
+    expect(path).not.toBeNull();
+    const end = path.at(-1);
+    expect(end.x).toBeCloseTo(2.2, 1);
+    expect(end.z).toBeCloseTo(2.7, 1);
+    const arrived = path.reduce((p, point) => walk(p, point), from);
+    expect(arrived.x).toBeCloseTo(2.2, 1);
+    expect(arrived.z).toBeCloseTo(2.7, 1);
+  });
+
+  it('finds the way into the toilet through its narrow door', () => {
+    expect(findPath({ x: 5.0, z: 2.5 }, { x: 5.0, z: 3.7 }, colliders, WALKER_RADIUS)).not.toBeNull();
+  });
+
+  it('moves a goal inside furniture to the nearest free spot', () => {
+    const path = findPath({ x: 2.5, z: 1.6 }, { x: 0.97, z: 3.1 }, colliders, WALKER_RADIUS);
+    expect(path).not.toBeNull();
+    const end = path.at(-1);
+    expect(walk(end, end, 1)).toEqual(end);
+  });
+
+  it('is a straight line in open space', () => {
+    const from = { x: -3, z: 1 };
+    const path = findPath(from, { x: -1, z: 1 }, colliders, WALKER_RADIUS);
+    expect(path).toHaveLength(1);
+    expect(length(from, path)).toBeCloseTo(2, 1);
   });
 });

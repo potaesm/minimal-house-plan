@@ -73,7 +73,7 @@ export function table(x, y, widths, rows, rowHeight = 0.34) {
 export function drawing(viewBox, title, children) {
   return svg(
     'svg',
-    { viewBox: viewBox.join(' '), role: 'img', 'aria-label': title, 'font-family': 'Inter, system-ui, sans-serif' },
+    { viewBox: viewBox.join(' '), role: 'img', 'aria-label': title, 'font-family': "'Noto Serif Thai', Inter, system-ui, sans-serif" },
     children,
   );
 }

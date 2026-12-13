@@ -12,6 +12,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@fontsource/noto-serif-thai": "^5.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {

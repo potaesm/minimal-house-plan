@@ -1,8 +1,11 @@
 import { isGap, roofExtent, roomArea, wallOpenings, wallSpan } from '../model/geometry.js';
+import { t } from '../i18n/index.js';
 import { openingSchedule } from './marks.js';
 import { SHEET, createSheet, drawingAreaMidY } from './sheet.js';
 import { INK, MUTED, dimension, line, rect, svg, table, tag, text } from './svg.js';
 
+export const APRON = 0.8;
+const APRON_FILL = '#d8d0c2';
 const FLOOR_FILL = { wood: '#f1e6d4', tile: '#e4ebee', wet: '#cfdde4' };
 
 function wallSolids(wall) {
@@ -79,9 +82,9 @@ function itemOutline(item, fill) {
 
 function roomLabel(room) {
   const [x, z] = room.labelAt;
-  const parts = [text(x, z, room.label, { 'font-weight': 600, 'font-size': room.id === 'sink' ? 0.14 : 0.2 })];
-  if (room.note) parts.push(text(x, z + 0.22, room.note, { fill: MUTED, 'font-size': 0.13, 'font-style': 'italic' }));
-  if (!room.hideArea) parts.push(text(x, z + (room.note ? 0.42 : 0.24), `${roomArea(room).toFixed(1)} m²`, { fill: MUTED, 'font-size': 0.15 }));
+  const parts = [text(x, z, t(`room.${room.id}`), { 'font-weight': 600, 'font-size': room.id === 'sink' ? 0.14 : 0.2 })];
+  if (room.note) parts.push(text(x, z + 0.22, t(`note.${room.note}`), { fill: MUTED, 'font-size': 0.13, 'font-style': 'italic' }));
+  if (!room.hideArea) parts.push(text(x, z + (room.note ? 0.42 : 0.24), `${roomArea(room).toFixed(1)} ${t('unit.m')}²`, { fill: MUTED, 'font-size': 0.15 }));
   return parts;
 }
 
@@ -107,13 +110,14 @@ function legend(x, y) {
     ]);
   const swatch = (attrs) => rect(0, -0.1, 0.5, 0.2, attrs);
   return [
-    heading(x, y, 'LEGEND'),
-    row(0, swatch({ fill: INK }), 'Wall (cut)'),
-    row(1, swatch({ fill: '#fff', stroke: '#2f80c8', 'stroke-width': 0.03 }), 'Window / sliding glass door'),
-    row(2, svg('path', { d: 'M 0 0.1 L 0 -0.1 A 0.2 0.2 0 0 1 0.2 0.1', fill: 'none', stroke: INK, 'stroke-width': 0.02 }), 'Door and swing (shown 80° open)'),
-    row(3, line(0, 0, 0.5, 0, { stroke: MUTED, 'stroke-dasharray': '0.08 0.05', 'stroke-width': 0.015 }), 'Roof outline above'),
-    row(4, swatch({ fill: '#f5f5f5', stroke: '#9aa0a6', 'stroke-width': 0.015 }), 'Furniture (indicative)'),
-    row(5, svg('circle', { cx: 0.25, r: 0.15, fill: '#fff', stroke: INK, 'stroke-width': 0.015 }), 'Door / window mark (see schedule)'),
+    heading(x, y, t('legend.title')),
+    row(0, swatch({ fill: INK }), t('legend.wall')),
+    row(1, swatch({ fill: '#fff', stroke: '#2f80c8', 'stroke-width': 0.03 }), t('legend.window')),
+    row(2, svg('path', { d: 'M 0 0.1 L 0 -0.1 A 0.2 0.2 0 0 1 0.2 0.1', fill: 'none', stroke: INK, 'stroke-width': 0.02 }), t('legend.door')),
+    row(3, line(0, 0, 0.5, 0, { stroke: MUTED, 'stroke-dasharray': '0.08 0.05', 'stroke-width': 0.015 }), t('legend.roof')),
+    row(4, swatch({ fill: '#f5f5f5', stroke: '#9aa0a6', 'stroke-width': 0.015 }), t('legend.furniture')),
+    row(5, swatch({ fill: APRON_FILL, stroke: MUTED, 'stroke-width': 0.015 }), t('legend.apron')),
+    row(6, svg('circle', { cx: 0.25, r: 0.15, fill: '#fff', stroke: INK, 'stroke-width': 0.015 }), t('legend.mark')),
   ];
 }
 
@@ -125,7 +129,7 @@ function scaleBar(x, y) {
     rect(1, 0, 1, 0.08, { fill: '#fff', stroke: INK, 'stroke-width': 0.015 }),
     ...[0, 1, 2].map((v) => text(v, 0.3, String(v), { 'font-size': 0.14 })),
     text(2.3, 0.3, 'm', { 'font-size': 0.14, 'text-anchor': 'start' }),
-    text(0, -0.15, `Graphic scale ${SHEET.scale}`, { 'font-size': 0.13, 'text-anchor': 'start', fill: MUTED }),
+    text(0, -0.15, `${t('plan.graphicScale')} ${SHEET.scale}`, { 'font-size': 0.13, 'text-anchor': 'start', fill: MUTED }),
   ]);
 }
 
@@ -142,29 +146,24 @@ function dimensionChain(positions, at, vertical, offset, overallOffset) {
   return parts;
 }
 
-const FLOOR_NAME = { wood: 'Timber floor', tile: 'Tiles', wet: 'Tiles, falls to drain' };
 
 function schedules(house, x, y) {
   const { rows } = openingSchedule(house);
-  const openings = [['Mark', 'Description', 'W × H (mm)', 'Sill (mm)', 'Qty'], ...rows.map((r) => [r.mark, r.description, r.size, r.sill, String(r.qty)])];
+  const openings = [[t('sched.mark'), t('sched.description'), t('sched.size'), t('sched.sill'), t('sched.qty')], ...rows.map((r) => [r.mark, r.description, r.size, r.sill, String(r.qty)])];
   const rooms = [
-    ['Room', 'Area (m²)', 'Floor'],
-    ...house.rooms.map((room) => [room.label, roomArea(room).toFixed(2), FLOOR_NAME[room.floor]]),
+    [t('sched.room'), t('sched.area'), t('sched.floor')],
+    ...house.rooms.map((room) => [t(`room.${room.id}`), roomArea(room).toFixed(2), t(`floor.${room.floor}`)]),
   ];
   const roomsY = y + 0.65 + openings.length * 0.34;
   const notesY = roomsY + 0.65 + rooms.length * 0.34;
-  const notes = [
-    'Dimensions in metres unless noted; do not scale from the drawing.',
-    `Levels relative to finished floor level (FFL) ±0.000; wall height ${house.wallHeight.toFixed(2)} m.`,
-    'Doors and windows are marked D, SD, W and V; see the schedule above.',
-    'Structure, services and finishes to be confirmed by the engineer.',
-  ];
+  const notes = [1, 2, 3, 4].map((n) => t(`notes.plan.${n}`, { h: house.wallHeight.toFixed(2) }));
+
   return [
-    heading(x, y, 'OPENING SCHEDULE'),
+    heading(x, y, t('sched.openings')),
     table(x, y + 0.2, [0.8, 2.4, 1.7, 1.2, 0.6], openings),
-    heading(x, roomsY, 'ROOM SCHEDULE'),
+    heading(x, roomsY, t('sched.rooms')),
     table(x, roomsY + 0.2, [2.4, 1.4, 2.9], rooms),
-    heading(x, notesY, 'GENERAL NOTES'),
+    heading(x, notesY, t('notes.title')),
     ...notes.map((n, i) => text(x, notesY + 0.4 + i * 0.3, `${i + 1}. ${n}`, { 'font-size': 0.14, 'text-anchor': 'start' })),
   ];
 }
@@ -178,9 +177,12 @@ export function createPlan(house) {
     svg('circle', { r: 0.14, fill: '#e04040', stroke: '#fff', 'stroke-width': 0.03 }),
   ]);
 
-  const furniture = svg('g', {}, house.furniture.map((item) => itemOutline(item, 'rgba(255,255,255,0.7)')));
+  const furniture = svg('g', {}, house.furniture.filter((item) => !item.builtIn).map((item) => itemOutline(item, 'rgba(255,255,255,0.7)')));
+  const builtIn = house.furniture.filter((item) => item.builtIn).map((item) => itemOutline(item, 'rgba(255,255,255,0.7)'));
 
   const content = [
+    rect(-APRON, -APRON, W + APRON * 2, D + APRON * 2, { fill: APRON_FILL, stroke: MUTED, 'stroke-width': 0.015 }),
+    text(W / 2, -APRON / 2 + 0.05, `${t('plan.apron')} ${APRON.toFixed(2)}`, { fill: MUTED, 'font-size': 0.13 }),
     rect(roof.x0, roof.z0, roof.x1 - roof.x0, roof.z1 - roof.z0, {
       fill: 'none',
       stroke: MUTED,
@@ -189,6 +191,7 @@ export function createPlan(house) {
     }),
     ...house.rooms.flatMap((room) => room.rects.map(([x, z, w, d]) => rect(x, z, w, d, { fill: FLOOR_FILL[room.floor] }))),
     furniture,
+    ...builtIn,
     ...house.walls.flatMap(wallSolids),
     ...house.columns.map(({ position: [x, z], size }) => rect(x - size / 2, z - size / 2, size, size, { fill: INK })),
     ...house.walls.flatMap((wall) => wallOpenings(wall).map((o) => openingSymbol(house, wall, o))),
@@ -200,18 +203,18 @@ export function createPlan(house) {
       svg('path', { d: 'M 0 0.35 L 0 -0.25 M -0.1 -0.1 L 0 -0.25 L 0.1 -0.1', stroke: INK, 'stroke-width': 0.03, fill: 'none' }),
       text(0, -0.35, 'N', { 'font-weight': 700, 'font-size': 0.22 }),
     ]),
-    text(W / 2, D + 2.1, `FLOOR PLAN   ${SHEET.scale}`, { 'font-weight': 700, 'font-size': 0.26 }),
+    text(W / 2, D + 2.1, `${t('plan.title').toUpperCase()}   ${SHEET.scale}`, { 'font-weight': 700, 'font-size': 0.26 }),
     line(W / 2 - 1.3, D + 2.25, W / 2 + 1.3, D + 2.25, { 'stroke-width': 0.03 }),
     marker,
   ];
 
   const sideX = 13.2;
   const element = createSheet(house, {
-    title: 'Floor plan',
+    title: t('plan.title'),
     number: 'A-101',
     content,
-    origin: [2.4, drawingAreaMidY() - (D + 2.3 - 0.5) / 2 + 0.5],
-    side: [...legend(sideX, 1.2), scaleBar(sideX + 0.1, 4.0), ...schedules(house, sideX, 4.6)],
+    origin: [2.4, drawingAreaMidY() - (D + 2.3 + 0.9) / 2 + 0.9],
+    side: [...legend(sideX, 1.2), scaleBar(sideX + 0.1, 4.25), ...schedules(house, sideX, 4.85)],
   });
 
   return {

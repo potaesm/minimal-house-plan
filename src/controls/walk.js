@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { moveWithCollisions, WALKER_RADIUS } from '../model/geometry.js';
+import { findPath, moveWithCollisions, WALKER_RADIUS } from '../model/geometry.js';
 
 const EYE_HEIGHT = 1.6;
 const WALK_SPEED = 1.8;
@@ -11,6 +11,13 @@ const TAP_MOVE = 10;
 const DOUBLE_TAP_MS = 350;
 const DOUBLE_TAP_DISTANCE = 30;
 const ARRIVE_DISTANCE = 0.08;
+const TAP_WALK_SPEED = 1.5;
+const MAX_TAP_WALK = 2.0;
+const STUCK_SECONDS = 0.4;
+const THIRD_DISTANCE = 2.4;
+const THIRD_HEAD = 1.45;
+const THIRD_CLEARANCE = 0.15;
+const THIRD_CEILING = 2.5;
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 const KEY_ACTIONS = {
@@ -27,10 +34,14 @@ const KEY_ACTIONS = {
 // First-person controller: WASD / arrows to move, drag to look, double-tap (or double-click) the floor to walk there;
 // collides with walls and furniture.
 export class WalkControls {
-  constructor(camera, domElement, colliders) {
+  constructor(camera, domElement, colliders, { avatar = null, cameraBlockers = [], footprint = [0, 0] } = {}) {
     this.camera = camera;
     this.dom = domElement;
     this.colliders = colliders;
+    this.avatar = avatar;
+    this.cameraBlockers = cameraBlockers;
+    this.footprint = footprint;
+    this.third = false;
     this.enabled = false;
     this.yaw = 0;
     this.pitch = 0;
@@ -89,7 +100,30 @@ export class WalkControls {
     this.raycaster.setFromCamera(ndc, this.camera);
     const hit = this.raycaster.ray.intersectPlane(FLOOR, new THREE.Vector3());
     if (!hit) return;
-    this.goal = { x: Math.max(-BOUNDS, Math.min(BOUNDS, hit.x)), z: Math.max(-BOUNDS, Math.min(BOUNDS, hit.z)) };
+    const target = { x: Math.max(-BOUNDS, Math.min(BOUNDS, hit.x)), z: Math.max(-BOUNDS, Math.min(BOUNDS, hit.z)) };
+    this.goal = this.planWalk(target);
+    this.stuck = 0;
+  }
+
+  // Waypoints toward the target, cut to a short hop so each double-tap moves a little, like street-view navigation.
+  planWalk(target) {
+    const path = findPath(this.position, target, this.colliders, WALKER_RADIUS);
+    if (!path || !path.length) return null;
+    const hop = [];
+    let left = MAX_TAP_WALK;
+    let from = this.position;
+    for (const point of path) {
+      const length = Math.hypot(point.x - from.x, point.z - from.z);
+      if (length >= left) {
+        const t = left / length;
+        hop.push({ x: from.x + (point.x - from.x) * t, z: from.z + (point.z - from.z) * t });
+        return hop;
+      }
+      hop.push(point);
+      left -= length;
+      from = point;
+    }
+    return hop;
   }
 
   setAction(action, down) {
@@ -98,11 +132,12 @@ export class WalkControls {
     else this.active.delete(action);
   }
 
-  enable({ position: [x, z], look: [lx, lz], pitch = 0 }) {
+  enable({ position: [x, z], look: [lx, lz], pitch = 0 }, third = false) {
     this.enabled = true;
+    this.third = third;
     this.position = { x, z };
     this.yaw = Math.atan2(-(lx - x), -(lz - z));
-    this.pitch = pitch;
+    this.pitch = third ? Math.max(pitch, 0.3) : pitch;
     this.camera.rotation.order = 'YXZ';
     this.updateFov();
     window.addEventListener('keydown', this.onKeyDown);
@@ -126,6 +161,7 @@ export class WalkControls {
     this.dom.removeEventListener('pointermove', this.onPointerMove);
     this.dom.removeEventListener('pointerup', this.onPointerUp);
     this.dom.removeEventListener('pointercancel', this.onPointerUp);
+    if (this.avatar) this.avatar.visible = false;
     this.camera.fov = 50;
     this.camera.updateProjectionMatrix();
   }
@@ -162,22 +198,57 @@ export class WalkControls {
 
   walkToGoal(dt) {
     if (!this.goal) return;
-    const dx = this.goal.x - this.position.x;
-    const dz = this.goal.z - this.position.z;
+    const waypoint = this.goal[0];
+    const dx = waypoint.x - this.position.x;
+    const dz = waypoint.z - this.position.z;
     const distance = Math.hypot(dx, dz);
-    if (distance < ARRIVE_DISTANCE) return (this.goal = null);
+    if (distance < ARRIVE_DISTANCE) {
+      this.goal.shift();
+      if (!this.goal.length) this.goal = null;
+      return;
+    }
     const targetYaw = Math.atan2(-dx, -dz);
     const turn = Math.atan2(Math.sin(targetYaw - this.yaw), Math.cos(targetYaw - this.yaw));
     this.yaw += turn * Math.min(1, dt * 6);
     this.pitch += (0 - this.pitch) * Math.min(1, dt * 3);
-    const step = Math.min(distance, WALK_SPEED * dt);
+    const step = Math.min(distance, TAP_WALK_SPEED * dt);
     const next = moveWithCollisions(this.position, (dx / distance) * step, (dz / distance) * step, this.colliders, WALKER_RADIUS);
-    if (Math.hypot(next.x - this.position.x, next.z - this.position.z) < step * 0.2) this.goal = null;
+    const moved = Math.hypot(next.x - this.position.x, next.z - this.position.z);
+    this.stuck = moved < step * 0.3 ? this.stuck + dt : 0;
     this.position = next;
+    if (this.stuck > STUCK_SECONDS) this.goal = null;
+  }
+
+  // Whether the camera, kept clear of walls, may sit at this point.
+  cameraClear(x, z) {
+    return !this.cameraBlockers.some(
+      (b) => x > b.minX - THIRD_CLEARANCE && x < b.maxX + THIRD_CLEARANCE && z > b.minZ - THIRD_CLEARANCE && z < b.maxZ + THIRD_CLEARANCE,
+    );
   }
 
   apply() {
-    this.camera.position.set(this.position.x, EYE_HEIGHT, this.position.z);
-    this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+    const { x, z } = this.position;
+    if (!this.third) {
+      this.camera.position.set(x, EYE_HEIGHT, z);
+      this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+      return;
+    }
+    this.pitch = Math.max(-0.15, Math.min(1.2, this.pitch));
+    const cosP = Math.cos(this.pitch);
+    const dir = [Math.sin(this.yaw) * cosP, Math.sin(this.pitch), Math.cos(this.yaw) * cosP];
+    let t = 0;
+    while (t < 1 && this.cameraClear(x + dir[0] * THIRD_DISTANCE * (t + 0.04), z + dir[2] * THIRD_DISTANCE * (t + 0.04))) t += 0.04;
+    const reach = THIRD_DISTANCE * t;
+    let y = THIRD_HEAD + dir[1] * reach;
+    const cx = x + dir[0] * reach;
+    const cz = z + dir[2] * reach;
+    if (cx > 0 && cx < this.footprint[0] && cz > 0 && cz < this.footprint[1]) y = Math.min(y, THIRD_CEILING);
+    this.camera.position.set(cx, Math.max(0.3, y), cz);
+    this.camera.lookAt(x - Math.sin(this.yaw) * 1.2, 1.2, z - Math.cos(this.yaw) * 1.2);
+    if (this.avatar) {
+      this.avatar.position.set(x, 0, z);
+      this.avatar.rotation.y = this.yaw;
+      this.avatar.visible = reach > 0.7;
+    }
   }
 }

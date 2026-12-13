@@ -111,7 +111,7 @@ export const HOUSE = {
     },
   ],
 
-  // Furniture is illustrative (not in the sketch). Size is [width x, height y, depth z]; `facing` is north, south, east or west (the side the front looks to). Optional `collider` overrides the walk-blocking box.
+  // Furniture is illustrative (not in the sketch). Size is [width x, height y, depth z]; `facing` is north, south, east or west (the side the front looks to). Optional `collider` overrides the walk-blocking box; `builtIn` items stay when furniture is hidden.
   furniture: [
     { id: 'bed', kind: 'bed', position: [0.97, 3.1], size: [1.52, 0.55, 2.0], facing: 'south' }, // 5 ft wide
     { id: 'closet', kind: 'closet', position: [2.65, 4.15], size: [0.55, 2.1, 1.2], facing: 'west' },
@@ -121,7 +121,7 @@ export const HOUSE = {
     { id: 'chair-1', kind: 'chair', position: [3.2, 0.92], size: [0.36, 0.8, 0.36], facing: 'north', solid: false },
     { id: 'aircon', kind: 'aircon', position: [1.5, 4.7], size: [0.9, 0.3, 0.2], elevation: 2.3, facing: 'north', solid: false },
     { id: 'tv', kind: 'tv', position: [5.62, 0.9], size: [0.35, 1.0, 1.3], facing: 'west' },
-    { id: 'kitchen-counter', kind: 'counter', position: [3.75, 4.6], size: [1.4, 0.9, 0.4], facing: 'north' },
+    { id: 'kitchen-counter', kind: 'counter', position: [3.75, 4.6], size: [1.4, 0.9, 0.4], facing: 'north', builtIn: true },
     {
       id: 'basin',
       kind: 'basin',
@@ -143,8 +143,8 @@ export const HOUSE = {
   outdoor: [
     { id: 'paver-1', kind: 'paver', position: [-0.55, 1.15], size: [0.6, 0.1, 2.0], solid: false },
     { id: 'paver-2', kind: 'paver', position: [-1.25, 1.15], size: [0.6, 0.1, 2.0], solid: false },
-    { id: 'condenser', kind: 'condenser', position: [1.5, 5.25], size: [0.8, 0.6, 0.3], facing: 'south' },
-    { id: 'plant', kind: 'plant', position: [0.4, -0.7], size: [0.4, 1.6, 0.4] },
+    { id: 'condenser', kind: 'condenser', position: [1.5, 5.25], size: [0.8, 0.6, 0.3], elevation: -0.09, facing: 'south' },
+    { id: 'plant', kind: 'plant', position: [0.4, -0.7], size: [0.4, 1.6, 0.4], elevation: -0.09 },
   ],
 
   viewpoints: [

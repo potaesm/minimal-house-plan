@@ -1,13 +1,14 @@
 import { roofSkirts, roofTop, wallOpenings, wallSpan } from '../model/geometry.js';
+import { t } from '../i18n/index.js';
 import { openingSchedule } from './marks.js';
 import { SHEET, createSheet, drawingAreaMidY } from './sheet.js';
 import { INK, MUTED, dimension, line, rect, svg, tag, text } from './svg.js';
 
 export const ELEVATIONS = [
-  { side: 'south', title: 'South elevation', number: 'A-201' },
-  { side: 'west', title: 'West elevation (front)', number: 'A-202' },
-  { side: 'north', title: 'North elevation', number: 'A-203' },
-  { side: 'east', title: 'East elevation', number: 'A-204' },
+  { side: 'south', number: 'A-201' },
+  { side: 'west', number: 'A-202' },
+  { side: 'north', number: 'A-203' },
+  { side: 'east', number: 'A-204' },
 ];
 
 // Horizontal position of a plan coordinate as seen from outside that side.
@@ -18,7 +19,7 @@ const project = {
   east: (house, z) => house.depth - z,
 };
 
-const ROOF_FILL = '#33373c';
+const ROOF_FILL = '#5b4636';
 const quad = (pts) => pts.map(([x, y]) => `${x},${-y}`).join(' ');
 
 export function createElevation(house, side, title, number) {
@@ -40,19 +41,20 @@ export function createElevation(house, side, title, number) {
   const open = openSpans(walls, span, proj);
 
   const children = [
-    rect(-1.5, 0, span + 3, 0.8, { fill: '#e9efe5' }),
-    rect(0, -H, span, H, { fill: '#f3f0e9', stroke: INK, 'stroke-width': 0.025 }),
-    ...[...recessedAreas, ...open].map(([a, b]) => rect(a, -H, b - a, H, { fill: '#e2ddd0' })),
+    rect(-1.5, 0, span + 3, 0.8, { fill: '#e3dccb' }),
+    rect(-0.8, 0.09, span + 1.6, 0.06, { fill: '#d8d0c2', stroke: MUTED, 'stroke-width': 0.012 }),
+    rect(0, -H, span, H, { fill: '#d6bc98', stroke: INK, 'stroke-width': 0.025 }),
+    ...[...recessedAreas, ...open].map(([a, b]) => rect(a, -H, b - a, H, { fill: '#c4a97f' })),
     ...house.columns.map((c) => columnShape(c, house, side)),
     ...openings.map(openingShape),
     ...(alongX ? roofAlongX(house, side) : roofAcross(house, side)),
     line(-1.4, 0, span + 1.4, 0, { 'stroke-width': 0.04 }),
     ...openings.map((o) => tag(o.c, -(o.sill + o.height) - 0.35, markOf(o))),
-    dimension([span, 0], [span, -H], `${H.toFixed(2)} m`, 0.9),
-    dimension([0, 0], [span, 0], `${span.toFixed(2)} m`, 0.55),
-    levelMark(-1.3, 0, '±0.000', 'FFL'),
-    levelMark(-1.3, -H, `+${H.toFixed(3)}`, 'Top of wall'),
-    levelMark(-1.3, -top, `+${top.toFixed(3)}`, 'Top of roof'),
+    dimension([span, 0], [span, -H], `${H.toFixed(2)} ${t('unit.m')}`, 0.9),
+    dimension([0, 0], [span, 0], `${span.toFixed(2)} ${t('unit.m')}`, 0.55),
+    levelMark(-1.3, 0, '±0.000', t('level.ffl')),
+    levelMark(-1.3, -H, `+${H.toFixed(3)}`, t('level.wall')),
+    levelMark(-1.3, -top, `+${top.toFixed(3)}`, t('level.roof')),
     text(span / 2, 1.1, `${title.toUpperCase()}   ${SHEET.scale}`, { 'font-weight': 700, 'font-size': 0.26 }),
     line(span / 2 - 1.5, 1.25, span / 2 + 1.5, 1.25, { 'stroke-width': 0.03 }),
   ];
@@ -62,13 +64,8 @@ export function createElevation(house, side, title, number) {
     content: children,
     origin: [6.5 - span / 2, drawingAreaMidY() + (top + 1.4) / 2 - 0.9],
     side: [
-      text(13.2, 1.2, 'GENERAL NOTES', { 'font-size': 0.2, 'font-weight': 700, 'text-anchor': 'start' }),
-      ...[
-        'Dimensions in metres; levels relative to FFL ±0.000.',
-        'Marks refer to the opening schedule on sheet A-101.',
-        'Roof is shown as seen from this side; see the plan for the roof outline.',
-        'Structure, services and finishes to be confirmed by the engineer.',
-      ].map((n, i) => text(13.2, 1.6 + i * 0.3, `${i + 1}. ${n}`, { 'font-size': 0.14, 'text-anchor': 'start' })),
+      text(13.2, 1.2, t('notes.title'), { 'font-size': 0.2, 'font-weight': 700, 'text-anchor': 'start' }),
+      ...[1, 2, 3, 4].map((n, i) => text(13.2, 1.6 + i * 0.3, `${n}. ${t(`notes.elev.${n}`)}`, { 'font-size': 0.14, 'text-anchor': 'start' })),
     ],
   });
 }
@@ -145,7 +142,7 @@ function roofAcross(house, side) {
     const low = Math.min(...layer.bottom);
     const high = Math.max(...layer.bottom) + layer.thickness;
     return rect(a, -high, b - a, high - low, {
-      fill: ['#33373c', '#4a4f55', '#5f656c'][i % 3],
+      fill: ['#5b4636', '#6c5644', '#7e6753'][i % 3],
       stroke: '#fff',
       'stroke-width': 0.012,
     });

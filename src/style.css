@@ -4,7 +4,7 @@
   --panel: rgba(255, 255, 255, 0.92);
   --line: #d9dde2;
   --accent: #c2571a;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Noto Serif Thai', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
 }
 
@@ -44,7 +44,7 @@ button.accent[aria-pressed='true'] { background: var(--accent); color: #fff; }
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
 }
 .hint { left: 12px; bottom: 12px; padding: 4px 10px; font-size: 0.72rem; color: var(--muted); }
-.hud { left: 50%; top: 64px; transform: translateX(-50%); font-weight: 600; }
+.hud { left: 50%; top: calc(var(--toolbar-h, 52px) + 20px); transform: translateX(-50%); font-weight: 600; }
 [hidden] { display: none !important; }
 
 .dpad {
@@ -58,13 +58,15 @@ button.accent[aria-pressed='true'] { background: var(--accent); color: #fff; }
 .dpad [data-action='right'] { grid-area: r; }
 
 .drawer {
-  position: fixed; top: 64px; right: 12px; bottom: 12px; width: min(560px, calc(100vw - 24px));
+  position: fixed; top: calc(var(--toolbar-h, 52px) + 20px); right: 12px; bottom: 12px; width: min(560px, calc(100vw - 24px));
   display: flex; flex-direction: column; background: var(--panel); backdrop-filter: blur(6px);
   border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
 }
 .drawer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }
 .tabs, .tools { display: flex; flex-wrap: wrap; gap: 4px; }
 .tabs button, .tools button { padding: 6px 10px; font-size: 0.8rem; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 34px; padding: 0; }
+button.lang { background: var(--panel); font-weight: 600; min-width: 44px; }
 .sheet { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; background: #fff; user-select: none; }
 .sheet:active { cursor: grabbing; }
 .sheet-stage { position: absolute; inset: 0; transform-origin: 0 0; }
@@ -81,7 +83,6 @@ button.accent[aria-pressed='true'] { background: var(--accent); color: #fff; }
   .toolbar > * { flex: none; }
   .toolbar h1 span { display: none; }
   button.accent { margin-left: 0; }
-  .hud { top: 64px; }
   .drawer { top: auto; right: 0; bottom: 0; left: 0; width: auto; height: 62dvh; border-radius: 14px 14px 0 0; border-bottom: 0; }
   .drawer--full { height: auto; top: 0; border-radius: 0; }
 }
@@ -89,6 +90,7 @@ button.accent[aria-pressed='true'] { background: var(--accent); color: #fff; }
 @media (pointer: coarse) {
   button { min-height: 44px; }
   .tabs button, .tools button { min-height: 40px; padding: 8px 12px; }
+  .icon-button { width: 44px; }
   .dpad { width: 170px; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); }
   .dpad button { padding: 18px 0; }
   .hint { bottom: max(12px, env(safe-area-inset-bottom)); }

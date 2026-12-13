@@ -15,7 +15,8 @@ export function buildPrintHtml(title, svgNodes) {
       return `<div class="page">${copy.outerHTML}</div>`;
     })
     .join('');
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${PAGE_CSS}</style></head><body>${pages}</body></html>`;
+  const appStyles = [...document.head.querySelectorAll('link[rel="stylesheet"], style')].map((node) => node.outerHTML).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><base href="${document.baseURI}"><title>${title}</title>${appStyles}<style>${PAGE_CSS}</style></head><body>${pages}</body></html>`;
 }
 
 // Prints every sheet on its own A3 landscape page through a hidden frame; "Save as PDF" in the print dialog gives the file.
@@ -28,7 +29,7 @@ export function exportPdf(title, svgNodes) {
     const win = frame.contentWindow;
     win.addEventListener('afterprint', () => frame.remove());
     win.focus();
-    win.print();
+    win.document.fonts.ready.then(() => win.print());
   });
   document.body.append(frame);
 }
