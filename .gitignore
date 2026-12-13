@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Logs and local environment
+*.log
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local tool state
+.claude/
+.tokensave/
+
+# AI-SDLC working artifacts (agent handoffs, notes, ADRs, board)
+.ai-sdlc/
+kanban/

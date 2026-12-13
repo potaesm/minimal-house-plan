@@ -1,0 +1,24 @@
+{
+  "name": "musitmani-house",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interactive 3D walkthrough of a minimal 6 m x 5 m home",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
