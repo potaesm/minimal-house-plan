@@ -10,11 +10,9 @@ export function createDrawingsPanel(house, container) {
   let sheets;
   let currentId = 'plan';
   let pose = null;
-  let furnitureVisible = true;
 
   function build() {
     plan = createPlan(house);
-    plan.setFurnitureVisible(furnitureVisible);
     plan.setMarker(pose);
     sheets = [
       { id: 'plan', label: t('tab.plan'), node: plan.element, caption: t('caption.plan') },
@@ -141,10 +139,6 @@ export function createDrawingsPanel(house, container) {
     setMarker(next) {
       pose = next;
       plan.setMarker(next);
-    },
-    setFurnitureVisible(on) {
-      furnitureVisible = on;
-      plan.setFurnitureVisible(on);
     },
   };
 }

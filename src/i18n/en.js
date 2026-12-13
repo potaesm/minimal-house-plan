@@ -75,7 +75,6 @@ export const en = {
   'legend.window': 'Window / sliding glass door',
   'legend.door': 'Door and swing (shown 80° open)',
   'legend.roof': 'Roof outline above',
-  'legend.furniture': 'Furniture (indicative)',
   'legend.apron': 'Paved apron (0.80 m wide)',
   'plan.apron': 'Paved apron',
   'legend.mark': 'Door / window mark (see schedule)',

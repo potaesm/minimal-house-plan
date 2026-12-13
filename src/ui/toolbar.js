@@ -69,7 +69,6 @@ export function initToolbar({ house, nav, scene, drawings, onFurniture }) {
   toggle('#toggle-roof', (on) => (scene.roof.visible = on));
   toggle('#toggle-furniture', (on) => {
     scene.furniture.visible = on;
-    drawings.setFurnitureVisible(on);
     onFurniture(on);
   });
   toggle('#toggle-drawings', (on) => drawings.setOpen(on));

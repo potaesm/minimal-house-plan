@@ -74,12 +74,6 @@ function doorSwing(house, wall, o) {
   ]);
 }
 
-function itemOutline(item, fill) {
-  const [x, z] = item.position;
-  const [w, , d] = item.size;
-  return rect(x - w / 2, z - d / 2, w, d, { fill, stroke: '#9aa0a6', 'stroke-width': 0.012 });
-}
-
 function roomLabel(room) {
   const [x, z] = room.labelAt;
   const parts = [text(x, z, t(`room.${room.id}`), { 'font-weight': 600, 'font-size': room.id === 'sink' ? 0.14 : 0.2 })];
@@ -115,9 +109,8 @@ function legend(x, y) {
     row(1, swatch({ fill: '#fff', stroke: '#2f80c8', 'stroke-width': 0.03 }), t('legend.window')),
     row(2, svg('path', { d: 'M 0 0.1 L 0 -0.1 A 0.2 0.2 0 0 1 0.2 0.1', fill: 'none', stroke: INK, 'stroke-width': 0.02 }), t('legend.door')),
     row(3, line(0, 0, 0.5, 0, { stroke: MUTED, 'stroke-dasharray': '0.08 0.05', 'stroke-width': 0.015 }), t('legend.roof')),
-    row(4, swatch({ fill: '#f5f5f5', stroke: '#9aa0a6', 'stroke-width': 0.015 }), t('legend.furniture')),
-    row(5, swatch({ fill: APRON_FILL, stroke: MUTED, 'stroke-width': 0.015 }), t('legend.apron')),
-    row(6, svg('circle', { cx: 0.25, r: 0.15, fill: '#fff', stroke: INK, 'stroke-width': 0.015 }), t('legend.mark')),
+    row(4, swatch({ fill: APRON_FILL, stroke: MUTED, 'stroke-width': 0.015 }), t('legend.apron')),
+    row(5, svg('circle', { cx: 0.25, r: 0.15, fill: '#fff', stroke: INK, 'stroke-width': 0.015 }), t('legend.mark')),
   ];
 }
 
@@ -177,8 +170,6 @@ export function createPlan(house) {
     svg('circle', { r: 0.14, fill: '#e04040', stroke: '#fff', 'stroke-width': 0.03 }),
   ]);
 
-  const furniture = svg('g', {}, house.furniture.filter((item) => !item.builtIn).map((item) => itemOutline(item, 'rgba(255,255,255,0.7)')));
-  const builtIn = house.furniture.filter((item) => item.builtIn).map((item) => itemOutline(item, 'rgba(255,255,255,0.7)'));
 
   const content = [
     rect(-APRON, -APRON, W + APRON * 2, D + APRON * 2, { fill: APRON_FILL, stroke: MUTED, 'stroke-width': 0.015 }),
@@ -190,8 +181,6 @@ export function createPlan(house) {
       'stroke-dasharray': '0.12 0.06',
     }),
     ...house.rooms.flatMap((room) => room.rects.map(([x, z, w, d]) => rect(x, z, w, d, { fill: FLOOR_FILL[room.floor] }))),
-    furniture,
-    ...builtIn,
     ...house.walls.flatMap(wallSolids),
     ...house.columns.map(({ position: [x, z], size }) => rect(x - size / 2, z - size / 2, size, size, { fill: INK })),
     ...house.walls.flatMap((wall) => wallOpenings(wall).map((o) => openingSymbol(house, wall, o))),
@@ -219,9 +208,6 @@ export function createPlan(house) {
 
   return {
     element,
-    setFurnitureVisible(on) {
-      furniture.setAttribute('visibility', on ? 'visible' : 'hidden');
-    },
     setMarker(pose) {
       if (!pose) return marker.setAttribute('visibility', 'hidden');
       const deg = (-pose.yaw * 180) / Math.PI;

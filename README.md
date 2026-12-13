@@ -23,7 +23,7 @@ npm run lint
 | Entrance · Front · Living · Bedroom · Toilet | Jump to a spot in the house |
 | **EN / ไทย** | Switch the language (Thai is the default; the choice is remembered). The drawings and PDF follow it |
 | **Roof** | Hide the roof to look down into the rooms from outside |
-| **Furniture** | Show or hide the illustrative furniture, in the 3D view, the floor plan and for collisions |
+| **Furniture** | Show or hide the illustrative furniture, in the 3D view and for collisions (the drawings never show furniture) |
 | **Drawings** | Floor plan and four elevations on A3 sheets at 1:50, with title block, dimensions, door and window marks, opening and room schedules, level marks and a live "you are here" marker. Scroll or pinch to zoom, drag to pan, double-click to reset, **Full screen**, and **Export PDF** (all sheets, one A3 landscape page each: choose "Save as PDF" in the print dialog) |
 
 On touch screens: one finger drags to rotate or look, pinch zooms, double-tap the floor to walk, and the on-screen arrows move you. The layout adapts to phones and tablets.
