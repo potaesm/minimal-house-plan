@@ -7,21 +7,51 @@ export const HOUSE = {
   depth: 5,
   wallHeight: 3.0,
   // Roof layers from the side view. x/z are the extents; bottom = underside height at x[0] and x[1].
+  // `panelStart` sets back the front closing panel so the layer overhangs it.
   roofLayers: [
     { id: 'deck', label: 'Flat cap on the walls', x: [-0.05, 6.05], z: [-0.05, 5.05], bottom: [3.0, 3.0], thickness: 0.15 },
-    { id: 'hat', label: 'Hat over the entry', x: [-0.45, 0.75], z: [-0.2, 5.2], bottom: [3.2, 3.38], thickness: 0.12 },
-    { id: 'main', label: 'Main roof, floating on posts', x: [0.7, 6.25], z: [-0.1, 5.1], bottom: [3.55, 3.2], thickness: 0.2 },
+    { id: 'hat', label: 'Hat over the entry', x: [-0.45, 0.75], z: [-0.2, 5.2], bottom: [3.2, 3.38], thickness: 0.15, seams: true },
+    { id: 'main', label: 'Main roof, floating on posts', x: [0.5, 6.25], z: [-0.1, 5.1], bottom: [3.763, 3.4], panelStart: 0.75, thickness: 0.15, seams: true },
   ],
+  // Horizontal timber boards on the panels that close the roof gaps.
+  skirtBoards: { spacing: 0.1, width: 0.07, relief: 0.022 },
+  // Brown paint band around the outside, up to the top of the air-conditioner condenser.
+  // Each run is one outer wall face: `face` is the way it looks, `at` its plane, `from`/`to` its extent; doors in `wall` interrupt it.
+  dado: {
+    bottom: -0.09,
+    top: 0.51,
+    runs: [
+      { wall: 'north', face: 'north', at: 0, from: 1.45, to: 6 },
+      { wall: 'east', face: 'east', at: 6, from: 0, to: 5 },
+      { wall: 'south', face: 'south', at: 5, from: 0, to: 6 },
+      { wall: 'west', face: 'west', at: 0, from: 1.95, to: 5 },
+      { wall: 'bedroom-north', face: 'north', at: 1.95, from: 0, to: 1.45 },
+      { wall: 'front-glass', face: 'west', at: 1.45, from: 0, to: 1.95 },
+    ],
+  },
+  // Raised seams on the sheet roof, running down the slope. Layers marked `seams` get them.
+  roofSeams: { spacing: 0.25, width: 0.045, height: 0.03 },
   // Roof layers above the flat cap are closed on every side by solid panels (see roofSkirts).
-  // Free-standing columns (full height), e.g. the single pole at the open corner of the entry.
-  columns: [{ id: 'entry-pole', position: [0.15, 0.15], size: 0.16 }],
+  // Free-standing round columns (full height, `size` is the diameter), e.g. the single pole at the open corner of the entry.
+  columns: [{ id: 'entry-pole', position: [0.15, 0.15], size: 0.24 }],
   doorOpenDeg: 80,
+
+  // Light fittings as [x, z]; `height` is the ceiling. Downlights are recessed, a 'surface' light is a round fitting on the ceiling.
+  lights: [
+    { id: 'front-door', position: [0.75, 1.05], height: 3.0 },
+    { id: 'bedroom-door', position: [2.5, 1.08], height: 3.0 },
+    { id: 'sofa-tv', position: [4.75, 1.08], height: 3.0 },
+    { id: 'restroom', position: [5.175, 3.925], height: 3.0 },
+    { id: 'dish-washing', position: [3.75, 3.875], height: 3.0 },
+    { id: 'bedroom', type: 'surface', position: [1.575, 3.425], height: 3.0 },
+  ],
 
   // Grid lines used for the dimension strings on the floor plan.
   planDimensions: { x: [0, 1.5, 3, 4.5, 6], z: [0, 2.0, 3.0, 5] },
 
+  // A room's `level` is its floor height relative to the house floor (0 when omitted).
   rooms: [
-    { id: 'front', label: 'Front', floor: 'wood', rects: [[0, 0.2, 1.45, 1.75]], labelAt: [0.75, 1.0], note: 'open porch' },
+    { id: 'front', label: 'Front', floor: 'wood', rects: [[0, 0.2, 1.45, 1.75]], labelAt: [0.75, 1.35], note: 'open porch' },
     {
       id: 'living',
       label: 'Living Room',
@@ -33,10 +63,10 @@ export const HOUSE = {
       ],
       labelAt: [4.0, 1.3],
     },
-    { id: 'bedroom', label: 'Bed Room', floor: 'wood', rects: [[0.2, 2.05, 2.75, 2.75]], labelAt: [1.9, 3.0] },
+    { id: 'bedroom', label: 'Bed Room', floor: 'wood', rects: [[0.2, 2.05, 2.75, 2.75]], labelAt: [1.575, 2.7] },
     { id: 'sink', label: 'Dish washing', floor: 'tile', rects: [[3.05, 4.4, 1.4, 0.4]], labelAt: [3.75, 4.6], hideArea: true },
-    { id: 'toilet', label: 'Toilet', floor: 'tile', rects: [[4.55, 3.05, 1.25, 1.05]], labelAt: [5.05, 3.8] },
-    { id: 'shower', label: 'Shower', floor: 'wet', rects: [[4.55, 4.1, 1.25, 0.7]], labelAt: [4.95, 4.45], note: 'wet zone', hideArea: true },
+    { id: 'toilet', label: 'Toilet', floor: 'tile', rects: [[4.55, 3.05, 1.25, 1.05]], labelAt: [5.175, 3.45] },
+    { id: 'shower', label: 'Shower', floor: 'wet', rects: [[4.55, 4.1, 1.25, 0.7]], labelAt: [5.18, 4.45], note: 'wet zone', hideArea: true, level: -0.1 },
   ],
 
   // Opening types: window, vent (small louvred air vent), glass-door, door.
@@ -46,7 +76,7 @@ export const HOUSE = {
     {
       id: 'north',
       side: 'north',
-      from: [1.5, 0.1],
+      from: [1.45, 0.1], // flush with the outer face of the sliding-door wall
       to: [6, 0.1],
       thickness: 0.2,
       openings: [{ type: 'window', center: 3.7, width: 0.9, sill: 1.0, height: 1.0 }],
@@ -74,10 +104,10 @@ export const HOUSE = {
       id: 'front-glass',
       side: 'west',
       recessed: true,
-      from: [1.5, 0.1],
-      to: [1.5, 2.0],
+      from: [1.5, 0.2], // fits between the north wall and the bedroom wall
+      to: [1.5, 1.95],
       thickness: 0.1,
-      openings: [{ type: 'glass-door', center: 1.05, width: 1.6, height: 1.8 }],
+      openings: [{ type: 'glass-door', center: 1.075, width: 1.6, height: 2.0 }],
     },
     {
       id: 'east',
@@ -85,14 +115,17 @@ export const HOUSE = {
       from: [5.9, 0.2],
       to: [5.9, 4.8],
       thickness: 0.2,
-      openings: [{ type: 'door', center: 2.35, width: 0.8, height: 1.8, swing: 'positive', hinge: 'start' }],
+      openings: [
+        { type: 'door', center: 2.35, width: 0.8, height: 2.0, swing: 'positive', hinge: 'start' },
+        { type: 'vent', center: 3.75, width: 0.6, sill: 2.2, height: 0.3 }, // above the toilet
+      ],
     },
     {
       id: 'bedroom-north',
       from: [0, 2.0],
       to: [3.05, 2.0],
       thickness: 0.1,
-      openings: [{ type: 'door', center: 2.5, width: 0.8, height: 1.8, swing: 'positive', hinge: 'end' }],
+      openings: [{ type: 'door', center: 2.5, width: 0.8, height: 2.0, swing: 'positive', hinge: 'end' }],
     },
     {
       id: 'bedroom-east',
@@ -107,7 +140,7 @@ export const HOUSE = {
       from: [4.45, 3.0],
       to: [5.9, 3.0],
       thickness: 0.1,
-      openings: [{ type: 'door', center: 5.0, width: 0.8, height: 1.8, swing: 'negative', hinge: 'start' }],
+      openings: [{ type: 'door', center: 5.0, width: 0.8, height: 2.0, swing: 'negative', hinge: 'start' }],
     },
   ],
 
@@ -122,29 +155,27 @@ export const HOUSE = {
     { id: 'aircon', kind: 'aircon', position: [1.5, 4.7], size: [0.9, 0.3, 0.2], elevation: 2.3, facing: 'north', solid: false },
     { id: 'tv', kind: 'tv', position: [5.62, 0.9], size: [0.35, 1.0, 1.3], facing: 'west' },
     { id: 'kitchen-counter', kind: 'counter', position: [3.75, 4.6], size: [1.4, 0.9, 0.4], facing: 'north', builtIn: true },
+    // Along the east wall from the door: basin, toilet, then the shower.
     {
       id: 'basin',
       kind: 'basin',
-      position: [4.725, 3.55],
+      position: [5.625, 3.25],
       size: [0.35, 0.85, 0.35],
-      facing: 'east',
+      facing: 'west',
       // Shallower walk-blocking footprint so the narrow room stays passable.
-      collider: { position: [4.66, 3.55], size: [0.22, 0.85, 0.35] },
+      collider: { position: [5.69, 3.25], size: [0.22, 0.85, 0.35] },
     },
-    { id: 'mirror', kind: 'mirror', position: [4.565, 3.55], size: [0.03, 0.8, 0.5], elevation: 1.1, facing: 'east', solid: false },
-    { id: 'toilet-bowl', kind: 'toilet', position: [5.55, 3.45], size: [0.5, 0.4, 0.36], facing: 'west' },
-    { id: 'bidet-spray', kind: 'bidet', position: [5.75, 3.8], size: [0.1, 0.4, 0.1], elevation: 0.55, facing: 'west', solid: false },
-    // Low kerb splitting the dry toilet zone from the wet shower zone (bar and curtain to be added later).
-    { id: 'shower-curb', kind: 'curb', position: [5.175, 4.1], size: [1.25, 0.06, 0.06], solid: false },
-    { id: 'shower', kind: 'shower', position: [5.675, 4.45], size: [0.25, 2.1, 0.3], facing: 'west', solid: false },
-    { id: 'drain', kind: 'drain', position: [5.45, 4.45], size: [0.1, 0.01, 0.1], solid: false },
+    { id: 'mirror', kind: 'mirror', position: [5.785, 3.27], size: [0.03, 0.8, 0.4], elevation: 1.1, facing: 'west', solid: false },
+    { id: 'toilet-bowl', kind: 'toilet', position: [5.55, 3.75], size: [0.5, 0.4, 0.36], facing: 'west' },
+    { id: 'bidet-spray', kind: 'bidet', position: [5.75, 4.02], size: [0.1, 0.4, 0.1], elevation: 0.55, facing: 'west', solid: false },
+    // Dam holding the shower water: its top is at toilet floor level, its face drops to the shower floor.
+    { id: 'shower-curb', kind: 'curb', position: [5.175, 4.1], size: [1.25, 0.11, 0.06], elevation: -0.1, solid: false, builtIn: true },
+    { id: 'shower', kind: 'shower', position: [5.675, 4.45], size: [0.25, 2.1, 0.3], elevation: -0.1, facing: 'west', solid: false },
+    { id: 'drain', kind: 'drain', position: [5.45, 4.45], size: [0.1, 0.01, 0.1], elevation: -0.096, solid: false, builtIn: true },
   ],
 
   outdoor: [
-    { id: 'paver-1', kind: 'paver', position: [-0.55, 1.15], size: [0.6, 0.1, 2.0], solid: false },
-    { id: 'paver-2', kind: 'paver', position: [-1.25, 1.15], size: [0.6, 0.1, 2.0], solid: false },
     { id: 'condenser', kind: 'condenser', position: [1.5, 5.25], size: [0.8, 0.6, 0.3], elevation: -0.09, facing: 'south' },
-    { id: 'plant', kind: 'plant', position: [0.4, -0.7], size: [0.4, 1.6, 0.4], elevation: -0.09 },
   ],
 
   viewpoints: [
@@ -154,6 +185,6 @@ export const HOUSE = {
     { id: 'bedroom', label: 'Bedroom', position: [2.3, 2.6], look: [0.97, 3.6], pitch: -0.35 },
     { id: 'kitchen', label: 'Kitchen', position: [3.75, 3.3], look: [3.75, 4.8], pitch: -0.3 },
     { id: 'toilet', label: 'Toilet', position: [5.0, 2.6], look: [5.0, 4.6], pitch: -0.25 },
-    { id: 'shower', label: 'Shower', position: [5.55, 3.95], look: [5.55, 4.8], pitch: 0.05 },
+    { id: 'shower', label: 'Shower', position: [5.0, 3.4], look: [5.4, 4.5], pitch: -0.65 },
   ],
 };

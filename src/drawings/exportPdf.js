@@ -1,6 +1,6 @@
 const PAGE_CSS = `
   @page { size: A3 landscape; margin: 0; }
-  html, body { margin: 0; background: #fff; }
+  html, body { margin: 0; background: #fff; height: auto !important; overflow: visible !important; }
   .page { width: 420mm; height: 297mm; page-break-after: always; break-after: page; overflow: hidden; }
   .page:last-child { page-break-after: auto; break-after: auto; }
   svg { display: block; width: 420mm; height: 297mm; }

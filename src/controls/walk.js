@@ -34,13 +34,14 @@ const KEY_ACTIONS = {
 // First-person controller: WASD / arrows to move, drag to look, double-tap (or double-click) the floor to walk there;
 // collides with walls and furniture.
 export class WalkControls {
-  constructor(camera, domElement, colliders, { avatar = null, cameraBlockers = [], footprint = [0, 0] } = {}) {
+  constructor(camera, domElement, colliders, { avatar = null, cameraBlockers = [], footprint = [0, 0], floorAt = () => 0 } = {}) {
     this.camera = camera;
     this.dom = domElement;
     this.colliders = colliders;
     this.avatar = avatar;
     this.cameraBlockers = cameraBlockers;
     this.footprint = footprint;
+    this.floorAt = floorAt;
     this.third = false;
     this.enabled = false;
     this.yaw = 0;
@@ -228,8 +229,9 @@ export class WalkControls {
 
   apply() {
     const { x, z } = this.position;
+    const floor = this.floorAt(x, z);
     if (!this.third) {
-      this.camera.position.set(x, EYE_HEIGHT, z);
+      this.camera.position.set(x, EYE_HEIGHT + floor, z);
       this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
       return;
     }
@@ -246,7 +248,7 @@ export class WalkControls {
     this.camera.position.set(cx, Math.max(0.3, y), cz);
     this.camera.lookAt(x - Math.sin(this.yaw) * 1.2, 1.2, z - Math.cos(this.yaw) * 1.2);
     if (this.avatar) {
-      this.avatar.position.set(x, 0, z);
+      this.avatar.position.set(x, floor, z);
       this.avatar.rotation.y = this.yaw;
       this.avatar.visible = reach > 0.7;
     }

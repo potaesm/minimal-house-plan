@@ -3,8 +3,9 @@ import { wallOpenings } from '../model/geometry.js';
 
 const PREFIX = { door: 'D', 'glass-door': 'SD', window: 'W', vent: 'V' };
 
-const keyOf = (o) => `${o.type}|${o.to - o.from}|${o.height}|${o.sill}`;
 const mm = (m) => Math.round(m * 1000);
+// Rounded to millimetres so identical openings share a mark despite floating-point noise.
+const keyOf = (o) => `${o.type}|${mm(o.to - o.from)}|${mm(o.height)}|${mm(o.sill)}`;
 
 // Door and window marks, shared by the plan, the elevations and the schedule.
 export function openingSchedule(house) {

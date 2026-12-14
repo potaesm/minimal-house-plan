@@ -192,18 +192,6 @@ const builders = {
       box([0.05, h * 0.7, 0.02], m.frame, [w * 0.32, h / 2, d / 2 + 0.005]),
     ];
   },
-  paver: ([w, h, d]) => [box([w, h, d], m.stone, [0, h / 2 - 0.14, 0])],
-  plant: ([w, h]) => {
-    const parts = [cylinder(w / 2, 0.4, m.pot, [0, 0.2, 0])];
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2;
-      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.07, h - 0.4, 8), m.leaf);
-      leaf.position.set(Math.cos(a) * 0.1, 0.4 + (h - 0.4) / 2 - 0.05, Math.sin(a) * 0.1);
-      leaf.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25);
-      parts.push(leaf);
-    }
-    return parts;
-  },
 };
 
 export function buildItems(items) {

@@ -77,6 +77,8 @@ export const en = {
   'legend.roof': 'Roof outline above',
   'legend.apron': 'Paved apron (0.80 m wide)',
   'plan.apron': 'Paved apron',
+  'legend.downlight': 'Ceiling downlight',
+  'legend.ceilingLight': 'Ceiling light (surface-mounted)',
   'legend.mark': 'Door / window mark (see schedule)',
   'plan.graphicScale': 'Graphic scale',
   'sched.openings': 'OPENING SCHEDULE',

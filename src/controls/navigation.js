@@ -1,4 +1,5 @@
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { floorLevelAt } from '../model/geometry.js';
 import { WalkControls } from './walk.js';
 
 const ORBIT_START = { position: [-8.5, 5.5, 9.5], target: [3, 1.4, 2.5] };
@@ -20,6 +21,7 @@ export class Navigation {
       avatar,
       cameraBlockers,
       footprint: [house.width, house.depth],
+      floorAt: (x, z) => floorLevelAt(house, x, z),
     });
     this.resetOrbit();
   }

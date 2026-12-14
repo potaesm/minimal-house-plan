@@ -28,7 +28,19 @@ npm run lint
 
 On touch screens: one finger drags to rotate or look, pinch zooms, double-tap the floor to walk, and the on-screen arrows move you. The layout adapts to phones and tablets.
 
-The house stands on a slab with an 0.8 m paved apron around it; walls are sandy clay and the roof is dark umber (earth tones).
+The house stands on a slab with an 0.8 m paved apron around it; walls are sandy clay and the roof is a stone grey over a brown flat cap.
+
+The toilet room has the basin, the toilet and the shower in a row along the east wall. The shower floor is sunk 10 cm below the toilet floor, with a dam at the edge.
+
+Recessed downlights sit in the ceiling at the front door and in front of the bedroom door above the sofa and TV, and above the dish-washing alcove, in the restroom, and the bedroom has a surface-mounted ceiling light. All are marked on the floor plan.
+
+## Credits
+
+Tab icon: [Home button icon from Flaticon](https://www.flaticon.com/free-icon/home-button_9073032).
+
+The two visible roof planes are sheet roofing with raised seams every 25 cm or so, running down the slope.
+
+A brown paint band runs round the outside walls and the porch pole, up to the top of the condenser (0.6 m above the paving).
 
 ## Deploy
 
@@ -45,19 +57,17 @@ corrections. Anything I had to guess is marked *assumed*. Adjust it all in `src/
   with a single pole at the open corner of the porch.
 - **Roof** (from the side view): a flat cap on the walls, a small sloped "hat" over the entry, and
   a main roof floating above, sloping down to the east. The gaps under the raised layers are closed
-  with wood-coloured side panels.
+  with timber side panels faced with horizontal boards.
 - **Walls**: 3.0 m high. *Assumed from the side view.*
 - **Windows** (red in the sketch): north (living), south (bedroom window, and a small louvred air vent set high
-  above the dish-washing counter), west (bedroom). Sizes are read from the side and front views. The toilet has no
-  window in the sketch.
-- **Doors** (all 1.8 m high; 0.8 m wide, except the 1.6 m wide sliding glass door): back door in the east wall (swings out), bedroom door in the bedroom's north wall near
+  above the dish-washing counter), west (bedroom); a matching vent in the east wall above the toilet. Sizes are read from the side and front views. The toilet has no window in the sketch; its vent was added on request.
+- **Doors** (all 2.0 m high; 0.8 m wide, except the 1.6 m wide sliding glass door): back door in the east wall (swings out), bedroom door in the bedroom's north wall near
   the front side (hinged at the east end, swings in), toilet door (swings into the living room).
 - **Dish-washing counter** (the "Sink" in the sketch): sunk steel basin with gooseneck faucet, drainboard,
   dish rack and cabinet doors. *Added on request.*
-- **Toilet room** fittings: toilet with a handheld bidet sprayer, hand basin and mirror by the door; the living room has an L-shaped sofa bed, a dining table against the north wall and TV along the north and east walls a wall-mounted air conditioner in the bedroom (its condenser stands outside the south wall), and the fridge stands beside the dish-washing counter, and a wall-mounted shower in the wet zone at the back, split by a low
-  floor kerb (bar and curtain to be added later). *Added on request.*
+- **Toilet room** fittings: toilet with a handheld bidet sprayer, hand basin and mirror by the door (basin, toilet, shower in a row on the east wall); the living room has an L-shaped sofa bed, a dining table against the north wall and TV along the north and east walls a wall-mounted air conditioner in the bedroom (its condenser stands outside the south wall), and the fridge stands beside the dish-washing counter, and a wall-mounted shower in the wet zone at the back, split from the toilet by a dam, with the shower floor 10 cm lower
+  (bar and curtain to be added later). *Added on request.*
 - **Furniture** (5 ft bed, closet, counter, toilet) is **not** in the sketch; it is illustrative.
-- The stepping slabs and the potted plant outside are shown in 3D only, not on the plan.
 
 ## Structure
 

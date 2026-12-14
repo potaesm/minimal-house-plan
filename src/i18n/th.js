@@ -77,6 +77,8 @@ export const th = {
   'legend.roof': 'แนวหลังคาด้านบน',
   'legend.apron': 'พื้นลานรอบบ้าน (กว้าง 0.80 ม.)',
   'plan.apron': 'พื้นลานรอบบ้าน',
+  'legend.downlight': 'ดาวน์ไลท์ฝังฝ้า',
+  'legend.ceilingLight': 'โคมไฟเพดานติดลอย',
   'legend.mark': 'รหัสประตู / หน้าต่าง (ดูตาราง)',
   'plan.graphicScale': 'มาตราส่วนกราฟิก',
   'sched.openings': 'ตารางประตู-หน้าต่าง',

@@ -65,6 +65,8 @@ export const fixedColliders = (house) =>
 
 export const furnitureColliders = (house) => [...looseFurnitureColliders(house), ...fixedColliders(house)];
 
+export const floorLevelAt = (house, x, z) => roomAt(house, x, z)?.level ?? 0;
+
 export const WALKER_RADIUS = 0.2;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -232,6 +234,56 @@ export function slabGeometry(layer) {
   };
 }
 
+// z positions of a layer's seams: one along each edge and the rest spread evenly at about `spacing`.
+export function seamPositions(layer, { spacing, width }) {
+  const [z0, z1] = layer.z;
+  if (!layer.seams) return [];
+  const span = z1 - z0 - width;
+  const count = Math.round(span / spacing);
+  return Array.from({ length: count + 1 }, (_, i) => z0 + width / 2 + (span * i) / count);
+}
+
+// Keeps the part of a polygon of [u, y] points on one side of a horizontal line.
+function clipAtHeight(points, y, keepAbove) {
+  const inside = ([, v]) => (keepAbove ? v >= y : v <= y);
+  return points.flatMap((p, i) => {
+    const q = points[(i + 1) % points.length];
+    const kept = inside(p) ? [p] : [];
+    if (inside(p) !== inside(q)) kept.push([p[0] + ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]), y]);
+    return kept;
+  });
+}
+
+// Level boards filling a panel whose top edge slopes from `top0` to `top1`; each board is a polygon of [u, y] points.
+export function boardPolygons(length, y0, top0, top1, { spacing, width }) {
+  const panel = [[0, y0], [length, y0], [length, top1], [0, top0]];
+  const boards = [];
+  for (let y = y0; y < Math.max(top0, top1) - 0.01; y += spacing) {
+    const board = clipAtHeight(clipAtHeight(panel, y, true), y + width, false);
+    if (board.length > 2) boards.push(board);
+  }
+  return boards;
+}
+
+// The painted stretches of each dado run, leaving out any opening that reaches down into the band.
+export function dadoSegments(house) {
+  return house.dado.runs.flatMap((run) => {
+    const wall = house.walls.find((w) => w.id === run.wall);
+    const { start } = wallSpan(wall);
+    const gaps = wallOpenings(wall)
+      .filter((o) => o.sill < house.dado.top)
+      .map((o) => [start + o.from, start + o.to]);
+    let cursor = run.from;
+    const segments = [];
+    for (const [a, b] of gaps) {
+      if (a > cursor) segments.push({ ...run, from: cursor, to: Math.min(a, run.to) });
+      cursor = Math.max(cursor, b);
+    }
+    if (cursor < run.to) segments.push({ ...run, from: cursor });
+    return segments;
+  });
+}
+
 export const roofTop = (house) => Math.max(...house.roofLayers.map((l) => Math.max(...l.bottom) + l.thickness));
 
 // Solid panels that close the gap between the flat cap and each raised roof layer on all four sides.
@@ -242,7 +294,7 @@ export function roofSkirts(house, thickness = 0.1, inset = 0.05) {
   return house.roofLayers
     .filter((l) => l.id !== 'deck')
     .flatMap((layer) => {
-      const [xa, xb] = [Math.max(layer.x[0], deck.x[0]) + inset, Math.min(layer.x[1], deck.x[1]) - inset];
+      const [xa, xb] = [layer.panelStart ?? Math.max(layer.x[0], deck.x[0]) + inset, Math.min(layer.x[1], deck.x[1]) - inset];
       const common = { layer: layer.id, thickness, y0, topAt: (x) => layerBottomAt(layer, x) + 0.02 };
       return [
         { ...common, id: `${layer.id}-north`, from: [xa, z0], to: [xb, z0] },

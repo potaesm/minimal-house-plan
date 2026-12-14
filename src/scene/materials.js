@@ -4,15 +4,18 @@ const solid = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, rou
 
 export const materials = {
   wall: solid('#d6bc98'),
-  roof: solid('#5b4636', { roughness: 0.75 }),
+  dado: solid('#6b4a32'),
+  roof: solid('#5a5a5e', { roughness: 0.75 }),
   ceiling: solid('#f6f4ee'),
   soffit: solid('#d6c0a0'),
   slab: solid('#a89c8b'),
   apron: solid('#bdb2a1', { roughness: 0.95 }),
+  downlight: new THREE.MeshBasicMaterial({ color: '#fff3d6' }),
   ground: solid('#98a374', { roughness: 1 }),
   wood: solid('#cfae84', { roughness: 0.6 }),
   tile: solid('#dde1e3', { roughness: 0.4 }),
   timber: solid('#a8764a'),
+  timberShade: solid('#4f3220'),
   frame: solid('#2b2e33', { roughness: 0.5, metalness: 0.2 }),
   fabric: solid('#7d8a94'),
   rug: solid('#e4ddd0'),
@@ -25,8 +28,6 @@ export const materials = {
   cabinetDoor: solid('#c4986b'),
   wardrobe: solid('#e9e3d7'),
   steel: solid('#c4c8cc', { roughness: 0.3, metalness: 0.7 }),
-  leaf: solid('#3f7d4e'),
-  pot: solid('#c9c2b8'),
   glass: new THREE.MeshStandardMaterial({
     color: '#bfe3f2',
     transparent: true,

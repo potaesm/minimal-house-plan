@@ -1,4 +1,4 @@
-import { roofSkirts, roofTop, wallOpenings, wallSpan } from '../model/geometry.js';
+import { boardPolygons, dadoSegments, roofSkirts, roofTop, seamPositions, wallOpenings, wallSpan } from '../model/geometry.js';
 import { t } from '../i18n/index.js';
 import { openingSchedule } from './marks.js';
 import { SHEET, createSheet, drawingAreaMidY } from './sheet.js';
@@ -19,7 +19,8 @@ const project = {
   east: (house, z) => house.depth - z,
 };
 
-const ROOF_FILL = '#5b4636';
+const ROOF_FILL = '#5a5a5e';
+const CAP_FILL = '#6b4a32';
 const quad = (pts) => pts.map(([x, y]) => `${x},${-y}`).join(' ');
 
 export function createElevation(house, side, title, number) {
@@ -45,6 +46,12 @@ export function createElevation(house, side, title, number) {
     rect(-0.8, 0.09, span + 1.6, 0.06, { fill: '#d8d0c2', stroke: MUTED, 'stroke-width': 0.012 }),
     rect(0, -H, span, H, { fill: '#d6bc98', stroke: INK, 'stroke-width': 0.025 }),
     ...[...recessedAreas, ...open].map(([a, b]) => rect(a, -H, b - a, H, { fill: '#c4a97f' })),
+    ...dadoSegments(house)
+      .filter((s) => s.face === side)
+      .map((s) => {
+        const [a, b] = [proj(s.from), proj(s.to)].sort((p, q) => p - q);
+        return rect(a, -house.dado.top, b - a, house.dado.top, { fill: '#6b4a32' });
+      }),
     ...house.columns.map((c) => columnShape(c, house, side)),
     ...openings.map(openingShape),
     ...(alongX ? roofAlongX(house, side) : roofAcross(house, side)),
@@ -96,7 +103,10 @@ function openSpans(walls, span, proj) {
 
 function columnShape({ position: [x, z], size }, house, side) {
   const c = { south: x, north: house.width - x, west: z, east: house.depth - z }[side];
-  return rect(c - size / 2, -house.wallHeight, size, house.wallHeight, { fill: INK });
+  return svg('g', {}, [
+    rect(c - size / 2, -house.wallHeight, size, house.wallHeight, { fill: '#d6bc98', stroke: INK, 'stroke-width': 0.02 }),
+    rect(c - size / 2, -house.dado.top, size, house.dado.top, { fill: '#6b4a32', stroke: INK, 'stroke-width': 0.02 }),
+  ]);
 }
 
 function roofAlongX(house, side) {
@@ -107,7 +117,7 @@ function roofAlongX(house, side) {
     const t = layer.thickness;
     return svg('polygon', {
       points: quad([[mapX(x0), b0], [mapX(x1), b1], [mapX(x1), b1 + t], [mapX(x0), b0 + t]]),
-      fill: ROOF_FILL,
+      fill: layer.id === 'deck' ? CAP_FILL : ROOF_FILL,
       stroke: '#fff',
       'stroke-width': 0.012,
     });
@@ -116,20 +126,22 @@ function roofAlongX(house, side) {
 }
 
 // Seen end-on, each layer is a band; the nearest layer is drawn last.
-const SKIRT_FILL = '#a8764a';
+const SKIRT_FILL = '#6b4429';
+const BOARD_FILL = '#a8764a';
 
 // Side panels that close the roof gaps: seen along x as slanted bands, seen end-on as plain bands.
 function skirtShapes(house, axis, mapX) {
   return roofSkirts(house)
     .filter((s) => wallSpan(s).axis === axis)
     .map((s) => {
-      const { start, end, fixed } = wallSpan(s);
-      if (axis === 'x') {
-        const [a, b] = [mapX(start), mapX(end)];
-        return svg('polygon', { points: quad([[a, s.y0], [b, s.y0], [b, s.topAt(end)], [a, s.topAt(start)]]), fill: SKIRT_FILL });
-      }
-      const [a, b] = [mapX(start), mapX(end)].sort((p, q) => p - q);
-      return rect(a, -s.topAt(fixed), b - a, s.topAt(fixed) - s.y0, { fill: SKIRT_FILL });
+      const { start, end, fixed, length } = wallSpan(s);
+      const topAt = (u) => s.topAt(axis === 'x' ? start + u : fixed);
+      const [a, b] = [mapX(start), mapX(end)];
+      const panel = svg('polygon', { points: quad([[a, s.y0], [b, s.y0], [b, topAt(length)], [a, topAt(0)]]), fill: SKIRT_FILL });
+      const boards = boardPolygons(length, s.y0, topAt(0), topAt(length), house.skirtBoards).map((points) =>
+        svg('polygon', { points: quad(points.map(([u, y]) => [mapX(start + u), y])), fill: BOARD_FILL }),
+      );
+      return svg('g', {}, [panel, ...boards]);
     });
 }
 
@@ -141,11 +153,10 @@ function roofAcross(house, side) {
     const [a, b] = side === 'west' ? [z0, z1] : [house.depth - z1, house.depth - z0];
     const low = Math.min(...layer.bottom);
     const high = Math.max(...layer.bottom) + layer.thickness;
-    return rect(a, -high, b - a, high - low, {
-      fill: ['#5b4636', '#6c5644', '#7e6753'][i % 3],
-      stroke: '#fff',
-      'stroke-width': 0.012,
-    });
+    const fill = layer.id === 'deck' ? CAP_FILL : ['#5a5a5e', '#6a6a6f', '#7a7a7f'][i % 3];
+    const { width, height } = house.roofSeams;
+    const seams = seamPositions(layer, house.roofSeams).map((z) => rect(mapZ(z) - width / 2, -high - height, width, height, { fill }));
+    return svg('g', {}, [rect(a, -high, b - a, high - low, { fill, stroke: '#fff', 'stroke-width': 0.012 }), ...seams]);
   });
   return [...skirtShapes(house, 'z', mapZ), ...bands];
 }

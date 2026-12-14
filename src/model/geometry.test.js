@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { HOUSE } from '../data/house.js';
 import {
+  boardPolygons,
+  dadoSegments,
   findPath,
+  floorLevelAt,
   furnitureColliders,
   isGap,
   layerBottomAt,
   moveWithCollisions,
   roofSkirts,
   roomArea,
+  seamPositions,
   WALKER_RADIUS,
   roomAt,
   wallColliders,
@@ -26,6 +30,29 @@ function walk(from, to, steps = 200) {
 }
 
 describe('house data', () => {
+  it('lays level boards that follow a sloping top edge', () => {
+    const boards = boardPolygons(2, 0, 0.3, 0.1, { spacing: 0.1, width: 0.07 });
+    expect(boards).toHaveLength(3);
+    for (const [u, y] of boards.flat()) expect(y).toBeLessThanOrEqual(0.3 - u * 0.1 + 1e-9);
+  });
+
+  it('stops the painted band at the doors', () => {
+    const east = dadoSegments(HOUSE).filter((s) => s.wall === 'east');
+    expect(east.map((s) => [s.from, s.to].map((v) => +v.toFixed(2)))).toEqual([[0, 1.95], [2.75, 5]]);
+  });
+
+  it('spreads roof seams evenly from edge to edge', () => {
+    const layer = HOUSE.roofLayers.find((l) => l.id === 'main');
+    const seams = seamPositions(layer, HOUSE.roofSeams);
+    expect(seams[0]).toBeCloseTo(layer.z[0] + HOUSE.roofSeams.width / 2);
+    expect(seams.at(-1)).toBeCloseTo(layer.z[1] - HOUSE.roofSeams.width / 2);
+  });
+
+  it('keeps the shower floor below the toilet floor', () => {
+    expect(floorLevelAt(HOUSE, 5.2, 3.6)).toBe(0);
+    expect(floorLevelAt(HOUSE, 5.2, 4.45)).toBeLessThan(0);
+  });
+
   it('stacks the roof layers without them touching', () => {
     const layers = HOUSE.roofLayers;
     layers.forEach((a, i) =>

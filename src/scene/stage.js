@@ -49,10 +49,4 @@ function addLights(scene, house) {
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
   scene.add(sun, sun.target);
-
-  for (const [x, z] of [[0.9, 1.1], [4.0, 1.4], [1.6, 3.5], [5.2, 3.8], [3.75, 3.6]]) {
-    const lamp = new THREE.PointLight('#ffd9a8', 6, 3.8, 2);
-    lamp.position.set(x, 2.5, z);
-    scene.add(lamp);
-  }
 }

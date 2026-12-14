@@ -74,10 +74,20 @@ function doorSwing(house, wall, o) {
   ]);
 }
 
+// Ceiling light symbol: a circle with a cross.
+function lightSymbol(r) {
+  return [
+    svg('circle', { r, fill: '#fff', stroke: INK, 'stroke-width': 0.015 }),
+    line(-r, 0, r, 0, { 'stroke-width': 0.012 }),
+    line(0, -r, 0, r, { 'stroke-width': 0.012 }),
+  ];
+}
+
 function roomLabel(room) {
   const [x, z] = room.labelAt;
   const parts = [text(x, z, t(`room.${room.id}`), { 'font-weight': 600, 'font-size': room.id === 'sink' ? 0.14 : 0.2 })];
-  if (room.note) parts.push(text(x, z + 0.22, t(`note.${room.note}`), { fill: MUTED, 'font-size': 0.13, 'font-style': 'italic' }));
+  const level = room.level ? ` ${room.level.toFixed(2)}` : '';
+  if (room.note) parts.push(text(x, z + 0.22, t(`note.${room.note}`) + level, { fill: MUTED, 'font-size': 0.13, 'font-style': 'italic' }));
   if (!room.hideArea) parts.push(text(x, z + (room.note ? 0.42 : 0.24), `${roomArea(room).toFixed(1)} ${t('unit.m')}²`, { fill: MUTED, 'font-size': 0.15 }));
   return parts;
 }
@@ -98,7 +108,7 @@ function openingTag(wall, o, mark) {
 
 function legend(x, y) {
   const row = (i, symbol, label) =>
-    svg('g', { transform: `translate(${x} ${y + 0.45 + i * 0.36})` }, [
+    svg('g', { transform: `translate(${x} ${y + 0.45 + i * 0.31})` }, [
       symbol,
       text(0.7, 0.05, label, { 'font-size': 0.14, 'text-anchor': 'start' }),
     ]);
@@ -110,7 +120,9 @@ function legend(x, y) {
     row(2, svg('path', { d: 'M 0 0.1 L 0 -0.1 A 0.2 0.2 0 0 1 0.2 0.1', fill: 'none', stroke: INK, 'stroke-width': 0.02 }), t('legend.door')),
     row(3, line(0, 0, 0.5, 0, { stroke: MUTED, 'stroke-dasharray': '0.08 0.05', 'stroke-width': 0.015 }), t('legend.roof')),
     row(4, swatch({ fill: APRON_FILL, stroke: MUTED, 'stroke-width': 0.015 }), t('legend.apron')),
-    row(5, svg('circle', { cx: 0.25, r: 0.15, fill: '#fff', stroke: INK, 'stroke-width': 0.015 }), t('legend.mark')),
+    row(5, svg('g', { transform: 'translate(0.25 0)' }, lightSymbol(0.1)), t('legend.downlight')),
+    row(6, svg('g', { transform: 'translate(0.25 0)' }, lightSymbol(0.14)), t('legend.ceilingLight')),
+    row(7, svg('circle', { cx: 0.25, r: 0.15, fill: '#fff', stroke: INK, 'stroke-width': 0.015 }), t('legend.mark')),
   ];
 }
 
@@ -173,7 +185,7 @@ export function createPlan(house) {
 
   const content = [
     rect(-APRON, -APRON, W + APRON * 2, D + APRON * 2, { fill: APRON_FILL, stroke: MUTED, 'stroke-width': 0.015 }),
-    text(W / 2, -APRON / 2 + 0.05, `${t('plan.apron')} ${APRON.toFixed(2)}`, { fill: MUTED, 'font-size': 0.13 }),
+    text(W / 4, -APRON / 2 + 0.05, `${t('plan.apron')} ${APRON.toFixed(2)}`, { fill: MUTED, 'font-size': 0.13 }),
     rect(roof.x0, roof.z0, roof.x1 - roof.x0, roof.z1 - roof.z0, {
       fill: 'none',
       stroke: MUTED,
@@ -181,10 +193,13 @@ export function createPlan(house) {
       'stroke-dasharray': '0.12 0.06',
     }),
     ...house.rooms.flatMap((room) => room.rects.map(([x, z, w, d]) => rect(x, z, w, d, { fill: FLOOR_FILL[room.floor] }))),
+    // Level change around a sunken floor.
+    ...house.rooms.filter((room) => room.level).flatMap((room) => room.rects.map(([x, z, w, d]) => rect(x, z, w, d, { fill: 'none', stroke: INK, 'stroke-width': 0.025 }))),
     ...house.walls.flatMap(wallSolids),
-    ...house.columns.map(({ position: [x, z], size }) => rect(x - size / 2, z - size / 2, size, size, { fill: INK })),
+    ...house.columns.map(({ position: [x, z], size }) => svg('circle', { cx: x, cy: z, r: size / 2, fill: INK })),
     ...house.walls.flatMap((wall) => wallOpenings(wall).map((o) => openingSymbol(house, wall, o))),
     ...house.walls.flatMap((wall) => wallOpenings(wall).map((o) => openingTag(wall, o, markOf(o)))),
+    ...house.lights.map(({ type, position: [x, z] }) => svg('g', { transform: `translate(${x} ${z})` }, lightSymbol(type === 'surface' ? 0.17 : 0.1))),
     ...house.rooms.flatMap(roomLabel),
     ...dimensionChain(house.planDimensions.x, D, false, 0.75, 1.25),
     ...dimensionChain(house.planDimensions.z, W, true, -1.2, -1.8),
